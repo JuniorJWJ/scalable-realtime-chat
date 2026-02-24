@@ -1,36 +1,26 @@
 version: '3.8'
 
 services:
-  postgres:
-    image: postgres:15
-    container_name: chat_postgres
-    restart: always
-    environment:
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: admin
-      POSTGRES_DB: chat
-    ports:
-      - "5432:5432"
-
   redis:
-    image: redis:7
-    container_name: chat_redis
+    image: redis:7-alpine
     ports:
       - "6379:6379"
 
   backend:
     build: ./backend
-    container_name: chat_backend
     ports:
       - "3000:3000"
+    environment:
+      - REDIS_URL=redis://redis:6379
     depends_on:
-      - postgres
       - redis
+    # Para escalar: docker-compose up --scale backend=2
 
   frontend:
     build: ./frontend
-    container_name: chat_frontend
     ports:
-      - "5173:5173"
+      - "80:80"
     depends_on:
       - backend
+    environment:
+      - REACT_APP_API_URL=http://backend:3000
